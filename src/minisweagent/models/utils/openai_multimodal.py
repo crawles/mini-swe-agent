@@ -1,6 +1,5 @@
 """Utilities for handling multimodal content in OpenAI-style messages."""
 
-import copy
 import re
 from typing import Any
 
@@ -34,17 +33,22 @@ def _expand_content_string(*, content: str, pattern: str) -> list[dict]:
 def expand_multimodal_content(content: Any, *, pattern: str) -> Any:
     """Recursively expand multimodal content in messages.
     Note: Returns copy of content, original content is not modified.
+    
+    Optimized to use shallow copying instead of deepcopy for improved performance.
     """
     if not pattern:
         return content
-    content = copy.deepcopy(content)
+    
+    # Optimized: Use selective shallow copying instead of deepcopy
     if isinstance(content, str):
         return _expand_content_string(content=content, pattern=pattern)
     if isinstance(content, list):
         return [expand_multimodal_content(item, pattern=pattern) for item in content]
     if isinstance(content, dict):
         if "content" not in content:
-            return content
-        content["content"] = expand_multimodal_content(content["content"], pattern=pattern)
-        return content
+            return content.copy()  # Shallow copy is sufficient
+        # Only copy the dict and recursively process the content
+        result = content.copy()
+        result["content"] = expand_multimodal_content(content["content"], pattern=pattern)
+        return result
     return str(content)

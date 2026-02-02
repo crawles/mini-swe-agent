@@ -27,6 +27,6 @@ def get_environment_class(spec: str) -> type[Environment]:
 
 
 def get_environment(config: dict, *, default_type: str = "") -> Environment:
-    config = copy.deepcopy(config)
+    config = config.copy()
     environment_class = config.pop("environment_class", default_type)
     return get_environment_class(environment_class)(**config)

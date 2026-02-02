@@ -47,7 +47,7 @@ def get_model(input_model_name: str | None = None, config: dict | None = None) -
     resolved_model_name = get_model_name(input_model_name, config)
     if config is None:
         config = {}
-    config = copy.deepcopy(config)
+    config = config.copy()
     config["model_name"] = resolved_model_name
 
     model_class = get_model_class(resolved_model_name, config.pop("model_class", ""))
